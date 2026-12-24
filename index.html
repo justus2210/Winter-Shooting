@@ -205,6 +205,17 @@ footer{position:relative}
 #shoot.go{animation:shoot 1.1s ease-out}
 @keyframes shoot{0%{opacity:0;transform:translate(0,0)}15%{opacity:1}100%{opacity:0;transform:translate(-130px,70px)}}
 html{touch-action:manipulation}
+/* Geschenk zum Start: Das Antippen schaltet zugleich den Ton frei, vorher erlauben Browser keinen. */
+#intro{position:fixed;inset:0;z-index:40;width:100%;border:0;margin:0;padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:radial-gradient(120% 70% at 50% 0,#2b3a72,#0f1730 75%);color:#f5f8ff;font:inherit;cursor:pointer;overflow:hidden;transition:opacity .7s ease .55s,visibility 0s 1.3s}
+#intro svg{width:min(66vw,46vh,300px);height:auto;overflow:visible;margin-bottom:14px;animation:nudge 3.2s ease-in-out infinite;transform-origin:50% 92%}
+#intro b{font:italic 500 clamp(2.4rem,11vw,3.6rem)/1.1 var(--font-display)}
+#intro span{font-size:1.1rem;color:#c3cde6}
+#intro:focus-visible{outline-offset:-8px}
+#ilid{transform-box:fill-box;transform-origin:50% 100%;transition:transform .9s cubic-bezier(.2,.8,.3,1),opacity .5s ease .4s}
+#intro.open{opacity:0;visibility:hidden;pointer-events:none}
+#intro.open svg{animation:none}
+#intro.open #ilid{transform:translateY(-120px) rotate(-24deg);opacity:0}
+@keyframes nudge{0%,62%,100%{transform:none}68%,80%{transform:rotate(-3deg)}74%,86%{transform:rotate(3deg)}92%{transform:rotate(-1deg)}}
 .word{padding:12px 5px;margin:0 -5px;cursor:pointer}
 .tree{cursor:pointer;transform-box:fill-box;transform-origin:50% 100%}
 .tree.shake{animation:shake .8s ease-in-out}
@@ -249,6 +260,21 @@ input,textarea{-webkit-user-select:text;user-select:text}
 <style>html,body{margin:0}html{background:var(--night)}</style>
 </head>
 <body>
+<button type="button" id="intro">
+  <svg viewBox="0 0 240 230" aria-hidden="true">
+    <defs><radialGradient id="ig"><stop offset="0" stop-color="#ffd890" stop-opacity=".55"/><stop offset="1" stop-color="#f4bd6c" stop-opacity="0"/></radialGradient></defs>
+    <circle cx="120" cy="120" r="118" fill="url(#ig)"/>
+    <ellipse cx="120" cy="210" rx="92" ry="11" fill="#c9d5f0"/><ellipse cx="112" cy="208" rx="68" ry="6" fill="#7f93c9"/>
+    <path d="M54 106 H186 V200 Q186 206 180 206 H60 Q54 206 54 200Z" fill="#c0455f"/><path d="M54 106 H84 V206 H60 Q54 206 54 200Z" fill="#a23450"/>
+    <path d="M54 106 H186 V116 H54Z" fill="#7d2440" opacity=".55"/><rect x="108" y="106" width="24" height="100" fill="#f4bd6c"/>
+    <g id="ilid"><rect x="46" y="80" width="148" height="28" rx="5" fill="#d1566f"/><path d="M51 80 H78 V108 H51 Q46 108 46 103 V85 Q46 80 51 80Z" fill="#b13c57"/><rect x="108" y="80" width="24" height="28" fill="#ffd08a"/>
+      <path d="M120 80 Q82 78 74 58 Q70 38 90 40 Q112 46 120 80Z" fill="#f4bd6c"/><path d="M120 80 Q158 78 166 58 Q170 38 150 40 Q128 46 120 80Z" fill="#f4bd6c"/>
+      <path d="M116 76 Q92 72 86 58 Q84 48 92 50 Q108 56 116 76Z M124 76 Q148 72 154 58 Q156 48 148 50 Q132 56 124 76Z" fill="#b97a2c"/><rect x="111" y="69" width="18" height="14" rx="6" fill="#ffd890"/></g>
+  </svg>
+  <b>Für Pia &amp; Anni</b>
+  <span>Tippt auf das Geschenk</span>
+</button>
+<noscript><style>#intro{display:none}</style></noscript>
 <canvas id="snow" aria-hidden="true"></canvas>
 <canvas id="front" aria-hidden="true"></canvas>
 <div id="chill" aria-hidden="true"></div>
@@ -1033,7 +1059,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
     btn.id='snd';btn.type='button';
     var ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6"/><path d="M18 6.5a8 8 0 0 1 0 11"/></svg>';
     var OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
-    function playing(){return ctx.state==='running'&&!muted;}
+    function playing(){return !muted;}
     function setIcon(){btn.innerHTML=playing()?ON:OFF;btn.setAttribute('aria-label',playing()?'Ton ausschalten':'Ton einschalten');}
     function apply(){out.gain.setTargetAtTime(muted?0:1,ctx.currentTime,.05);setIcon();}
     btn.addEventListener('click',function(e){
@@ -1048,6 +1074,10 @@ input,textarea{-webkit-user-select:text;user-select:text}
     function cleanup(){EV.forEach(function(ev){document.removeEventListener(ev,unlock,true);});}
     function unlock(){if(ctx.state!=='running'){var p=ctx.resume();if(p&&p.catch)p.catch(function(){});}else{start();cleanup();}}
     EV.forEach(function(ev){document.addEventListener(ev,unlock,true);});
+    ['touchend','click'].forEach(function(ev){document.addEventListener(ev,function(e){
+      if(!started||muted||ctx.state==='running'||btn.contains(e.target))return;
+      var p=ctx.resume();if(p&&p.catch)p.catch(function(){});
+    },true);});
     var p0=ctx.resume();if(p0&&p0.catch)p0.catch(function(){});
     if(ctx.state==='running')start();
 
@@ -1056,7 +1086,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
       else if(started&&!muted){ctx.resume();}
     });
 
-    window.winterAudio={owl:function(){if(!started||ctx.state!=='running'||muted)return;var n=bufs.owl1?'owl1':'owl2';if(bufs[n]){var old=SET[n].max;SET[n].max=2.2;playAnimal(n);SET[n].max=old;}},fx:fx,wind:function(e){
+    window.winterAudio={ready:function(){return started&&ctx.state==='running';},owl:function(){if(!started||ctx.state!=='running'||muted)return;var n=bufs.owl1?'owl1':'owl2';if(bufs[n]){var old=SET[n].max;SET[n].max=2.2;playAnimal(n);SET[n].max=old;}},fx:fx,wind:function(e){
       env=e;
       if(!started||ctx.state!=='running')return;
       var t=ctx.currentTime;
@@ -1464,6 +1494,22 @@ input,textarea{-webkit-user-select:text;user-select:text}
 </script>
 <script>
 (function(){
+/* Geschenk öffnen */
+(function(){
+ var b=document.getElementById('intro'),m=document.querySelector('main'),root=document.documentElement;if(!b)return;
+ m.inert=true;root.style.overflow='hidden';
+ b.addEventListener('click',function(){
+  if(b.classList.contains('open'))return;
+  b.classList.add('open');m.inert=false;root.style.overflow='';
+  /* Der Ton braucht nach dem Tippen einen kurzen Moment, bis er läuft */
+  var n=0,iv=setInterval(function(){
+   var a=window.winterAudio;
+   if(a&&a.ready()){clearInterval(iv);a.fx('gift')}else if(++n>30)clearInterval(iv);
+  },40);
+  setTimeout(function(){if(window.W2s){W2s.love(innerWidth/2,innerHeight*.5,14);W2s.sparkle(innerWidth/2,innerHeight*.5,40,['#f4bd6c','#eaa0b5','#f5f8ff'])}},650);
+  setTimeout(function(){b.remove()},1500);
+ });
+})();
 var win=window,D=document,NS='http://www.w3.org/2000/svg',lpT=0,B={};
 function $(i){return D.getElementById(i)}
 function fxa(n,a){if(win.winterAudio&&win.winterAudio.fx)win.winterAudio.fx(n,a)}
